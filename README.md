@@ -154,6 +154,6 @@ Given near-parity win rates on Low NBV properties but poor performance on high-v
 - `queries.sql` - All SQL queries used in the analysis
 - `context.md` - Full context for continuing analysis in new session
 
-**Author**: Claude (with Paul Kim)  
-**Repository**: paulkim_expedia/waypoint  
+**Author**: Paul Kim 
+**Repository**: paulkim_expedia/pga-outcome-pricing
 **Last Updated**: 2026-05-08
