@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PGA Outcome-Based Pricing Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f7f9fc;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #1e3a6e 0%, #1976d2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            padding: 30px;
+        }
+
+        .section {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            border: 1px solid #e2e6ed;
+        }
+
+        .section h2 {
+            color: #1e3a6e;
+            font-size: 20px;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #1e3a6e;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #1a1f2e;
+            font-size: 14px;
+        }
+
+        .input-group input,
+        .input-group select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e2e6ed;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input:focus,
+        .input-group select:focus {
+            outline: none;
+            border-color: #1976d2;
+        }
+
+        .input-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: #1976d2;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background: #1565c0;
+        }
+
+        .results {
+            grid-column: 1 / -1;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+
+        .comparison-table th,
+        .comparison-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e2e6ed;
+        }
+
+        .comparison-table th {
+            background: #1e3a6e;
+            color: white;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+        }
+
+        .comparison-table tr:hover {
+            background: #f7f9fc;
+        }
+
+        .comparison-table td:first-child {
+            font-weight: 600;
+            color: #1e3a6e;
+        }
+
+        .savings-positive {
+            color: #28a745;
+            font-weight: 600;
+        }
+
+        .savings-negative {
+            color: #dc3545;
+            font-weight: 600;
+        }
+
+        .metric-card {
+            background: #f7f9fc;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #1976d2;
+            margin-bottom: 15px;
+        }
+
+        .metric-card h3 {
+            font-size: 14px;
+            color: #64748b;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .metric-card .value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1e3a6e;
+        }
+
+        .metric-card .subtext {
+            font-size: 12px;
+            color: #64748b;
+            margin-top: 5px;
+        }
+
+        .nbv-inputs {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .nbv-band {
+            background: #f7f9fc;
+            padding: 15px;
+            border-radius: 6px;
+            border: 2px solid #e2e6ed;
+        }
+
+        .nbv-band h4 {
+            font-size: 12px;
+            color: #1e3a6e;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .nbv-band input {
+            width: 100%;
+            padding: 8px;
+            margin-bottom: 8px;
+            border: 1px solid #e2e6ed;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+
+        .preset-buttons {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .preset-btn {
+            padding: 10px;
+            background: #64748b;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .preset-btn:hover {
+            background: #475569;
+        }
+
+        .warning {
+            background: #fef3c7;
+            border-left: 4px solid #f59e0b;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 4px;
+            font-size: 13px;
+            color: #78350f;
+        }
+
+        .info {
+            background: #dbeafe;
+            border-left: 4px solid #1976d2;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 4px;
+            font-size: 13px;
+            color: #1e3a6e;
+        }
+
+        @media (max-width: 1200px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+
+            .nbv-inputs {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .input-row {
+                grid-template-columns: 1fr;
+            }
+
+            .preset-buttons {
+                grid-template-columns: 1fr;
+            }
+
+            .nbv-inputs {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>PGA Outcome-Based Pricing Calculator</h1>
+            <p>Compare pricing models and evaluate cost savings for BPO vendor contracts</p>
+        </header>
+
+        <div class="content">
+            <!-- Input Section -->
+            <div class="section">
+                <h2>Scenario Inputs</h2>
+
+                <div class="preset-buttons">
+                    <button class="preset-btn" onclick="loadPreset('current')">Current BPO</button>
+                    <button class="preset-btn" onclick="loadPreset('site')">SITE Only</button>
+                    <button class="preset-btn" onclick="loadPreset('sykes')">Sykes Only</button>
+                </div>
+
+                <div class="input-group">
+                    <label>Total Annual Contacts</label>
+                    <input type="number" id="contacts" value="92480" step="1000">
+                </div>
+
+                <div class="input-group">
+                    <label>Total Wins</label>
+                    <input type="number" id="wins" value="1852" step="10">
+                </div>
+
+                <div class="input-group">
+                    <label>Win Rate (%)</label>
+                    <input type="number" id="winRate" value="2.0" step="0.1" readonly>
+                    <div class="subtext">Automatically calculated from contacts and wins</div>
+                </div>
+
+                <div class="input-group">
+                    <label>Number of Employees</label>
+                    <input type="number" id="employees" value="92" step="1">
+                </div>
+
+                <button onclick="calculate()">Calculate All Models</button>
+
+                <div class="info">
+                    <strong>Note:</strong> Data is based on corrected analysis (still understated by ~60% due to missing employee records). Actual BPO footprint is 190-230 employees.
+                </div>
+            </div>
+
+            <!-- Current State Section -->
+            <div class="section">
+                <h2>Current State (Baseline)</h2>
+
+                <div class="metric-card">
+                    <h3>Current Annual Cost</h3>
+                    <div class="value" id="currentCost">$6,400,000</div>
+                    <div class="subtext">Pay per contact: $69.19/contact</div>
+                </div>
+
+                <div class="metric-card">
+                    <h3>Cost Per Win</h3>
+                    <div class="value" id="currentCostPerWin">$3,455</div>
+                    <div class="subtext">15.9x more expensive than FTE ($217)</div>
+                </div>
+
+                <div class="metric-card">
+                    <h3>Contacts Per Employee</h3>
+                    <div class="value" id="contactsPerEmployee">1,005</div>
+                    <div class="subtext">~4 per day (FTE: 88/day)</div>
+                </div>
+
+                <div class="warning">
+                    <strong>Problem:</strong> BPO gets paid regardless of outcome. No incentive to improve win rate or avoid impossible-to-win properties.
+                </div>
+            </div>
+
+            <!-- NBV Band Breakdown -->
+            <div class="section">
+                <h2>NBV Band Breakdown (Optional)</h2>
+
+                <div class="nbv-inputs">
+                    <div class="nbv-band">
+                        <h4>Low (&lt;$10K)</h4>
+                        <input type="number" id="lowContacts" placeholder="Contacts" value="44602">
+                        <input type="number" id="lowWins" placeholder="Wins" value="1132">
+                    </div>
+                    <div class="nbv-band">
+                        <h4>Medium ($10K-$50K)</h4>
+                        <input type="number" id="medContacts" placeholder="Contacts" value="5643">
+                        <input type="number" id="medWins" placeholder="Wins" value="54">
+                    </div>
+                    <div class="nbv-band">
+                        <h4>High ($50K-$100K)</h4>
+                        <input type="number" id="highContacts" placeholder="Contacts" value="929">
+                        <input type="number" id="highWins" placeholder="Wins" value="1">
+                    </div>
+                    <div class="nbv-band">
+                        <h4>Very High (&gt;$100K)</h4>
+                        <input type="number" id="vhighContacts" placeholder="Contacts" value="628">
+                        <input type="number" id="vhighWins" placeholder="Wins" value="0">
+                    </div>
+                </div>
+
+                <button onclick="calculateTiered()">Calculate Tiered Model</button>
+            </div>
+
+            <!-- Pricing Model Config -->
+            <div class="section">
+                <h2>Pricing Model Configuration</h2>
+
+                <h3 style="font-size: 16px; margin-top: 0; margin-bottom: 15px; color: #666;">Model 2: Hybrid</h3>
+                <div class="input-row">
+                    <div class="input-group">
+                        <label>Base Rate ($/contact)</label>
+                        <input type="number" id="hybridBase" value="25" step="1">
+                    </div>
+                    <div class="input-group">
+                        <label>Success Bonus ($/win)</label>
+                        <input type="number" id="hybridBonus" value="500" step="10">
+                    </div>
+                </div>
+
+                <h3 style="font-size: 16px; margin-top: 20px; margin-bottom: 15px; color: #666;">Model 4: Pure Success Fee</h3>
+                <div class="input-group">
+                    <label>Success Fee ($/win)</label>
+                    <input type="number" id="pureSuccessFee" value="1000" step="50">
+                </div>
+
+                <h3 style="font-size: 16px; margin-top: 20px; margin-bottom: 15px; color: #666;">Model 3: Tiered Rates</h3>
+                <div style="font-size: 12px; color: #666; margin-bottom: 10px;">
+                    Configure in NBV Band section above
+                </div>
+            </div>
+
+            <!-- Results Table -->
+            <div class="section results">
+                <h2>Pricing Model Comparison</h2>
+
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>Pricing Model</th>
+                            <th>Total Cost</th>
+                            <th>Cost Per Win</th>
+                            <th>Cost Per Contact</th>
+                            <th>Savings vs Current</th>
+                            <th>% Savings</th>
+                            <th>Risk to Vendor</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Current (Pay Per Contact)</td>
+                            <td id="result-current-cost">$6,400,000</td>
+                            <td id="result-current-cpw">$3,455</td>
+                            <td id="result-current-cpc">$69.19</td>
+                            <td>—</td>
+                            <td>—</td>
+                            <td>None (0%)</td>
+                        </tr>
+                        <tr>
+                            <td>Model 2: Hybrid (Base + Bonus)</td>
+                            <td id="result-hybrid-cost">—</td>
+                            <td id="result-hybrid-cpw">—</td>
+                            <td id="result-hybrid-cpc">—</td>
+                            <td id="result-hybrid-savings">—</td>
+                            <td id="result-hybrid-pct">—</td>
+                            <td>Medium (~40%)</td>
+                        </tr>
+                        <tr>
+                            <td>Model 3: Tiered by NBV Band</td>
+                            <td id="result-tiered-cost">—</td>
+                            <td id="result-tiered-cpw">—</td>
+                            <td id="result-tiered-cpc">—</td>
+                            <td id="result-tiered-savings">—</td>
+                            <td id="result-tiered-pct">—</td>
+                            <td>High (~60%)</td>
+                        </tr>
+                        <tr>
+                            <td>Model 4: Pure Success Fee</td>
+                            <td id="result-pure-cost">—</td>
+                            <td id="result-pure-cpw">—</td>
+                            <td id="result-pure-cpc">—</td>
+                            <td id="result-pure-savings">—</td>
+                            <td id="result-pure-pct">—</td>
+                            <td>Maximum (100%)</td>
+                        </tr>
+                        <tr style="background: #f8f9fa; font-weight: 600;">
+                            <td>FTE Benchmark (for reference)</td>
+                            <td>—</td>
+                            <td>$217</td>
+                            <td>$6.53</td>
+                            <td>—</td>
+                            <td>—</td>
+                            <td>N/A</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div id="recommendation" style="margin-top: 30px;">
+                    <!-- Recommendation will be inserted here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Format currency
+        function formatCurrency(value) {
+            return new Intl.NumberFormat('en-US', {
+                style: 'currency',
+                currency: 'USD',
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0
+            }).format(value);
+        }
+
+        // Format number with commas
+        function formatNumber(value) {
+            return new Intl.NumberFormat('en-US', {
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 2
+            }).format(value);
+        }
+
+        // Load preset scenarios
+        function loadPreset(preset) {
+            if (preset === 'current') {
+                document.getElementById('contacts').value = 92480;
+                document.getElementById('wins').value = 1852;
+                document.getElementById('employees').value = 92;
+            } else if (preset === 'site') {
+                document.getElementById('contacts').value = 54247;
+                document.getElementById('wins').value = 1264;
+                document.getElementById('employees').value = 23;
+            } else if (preset === 'sykes') {
+                document.getElementById('contacts').value = 37168;
+                document.getElementById('wins').value = 588;
+                document.getElementById('employees').value = 15;
+            }
+            calculate();
+        }
+
+        // Update win rate automatically
+        document.getElementById('contacts').addEventListener('input', updateWinRate);
+        document.getElementById('wins').addEventListener('input', updateWinRate);
+
+        function updateWinRate() {
+            const contacts = parseFloat(document.getElementById('contacts').value) || 0;
+            const wins = parseFloat(document.getElementById('wins').value) || 0;
+            const winRate = contacts > 0 ? (wins / contacts * 100) : 0;
+            document.getElementById('winRate').value = winRate.toFixed(2);
+        }
+
+        // Main calculation function
+        function calculate() {
+            const contacts = parseFloat(document.getElementById('contacts').value) || 0;
+            const wins = parseFloat(document.getElementById('wins').value) || 0;
+            const employees = parseFloat(document.getElementById('employees').value) || 1;
+            const winRate = contacts > 0 ? (wins / contacts) : 0;
+
+            // Current model
+            const currentRate = 69.19;
+            const currentCost = contacts * currentRate;
+            const currentCPW = wins > 0 ? currentCost / wins : 0;
+            const currentCPC = contacts > 0 ? currentCost / contacts : 0;
+
+            // Update current state cards
+            document.getElementById('currentCost').textContent = formatCurrency(currentCost);
+            document.getElementById('currentCostPerWin').textContent = formatCurrency(currentCPW);
+            document.getElementById('contactsPerEmployee').textContent = formatNumber(contacts / employees);
+
+            // Model 2: Hybrid
+            const hybridBase = parseFloat(document.getElementById('hybridBase').value) || 0;
+            const hybridBonus = parseFloat(document.getElementById('hybridBonus').value) || 0;
+            const hybridCost = (contacts * hybridBase) + (wins * hybridBonus);
+            const hybridCPW = wins > 0 ? hybridCost / wins : 0;
+            const hybridCPC = contacts > 0 ? hybridCost / contacts : 0;
+            const hybridSavings = currentCost - hybridCost;
+            const hybridPct = currentCost > 0 ? (hybridSavings / currentCost * 100) : 0;
+
+            // Model 4: Pure Success Fee
+            const pureSuccessFee = parseFloat(document.getElementById('pureSuccessFee').value) || 0;
+            const pureCost = wins * pureSuccessFee;
+            const pureCPW = pureSuccessFee;
+            const pureCPC = contacts > 0 ? pureCost / contacts : 0;
+            const pureSavings = currentCost - pureCost;
+            const purePct = currentCost > 0 ? (pureSavings / currentCost * 100) : 0;
+
+            // Update results table
+            document.getElementById('result-current-cost').textContent = formatCurrency(currentCost);
+            document.getElementById('result-current-cpw').textContent = formatCurrency(currentCPW);
+            document.getElementById('result-current-cpc').textContent = formatCurrency(currentCPC);
+
+            document.getElementById('result-hybrid-cost').textContent = formatCurrency(hybridCost);
+            document.getElementById('result-hybrid-cpw').textContent = formatCurrency(hybridCPW);
+            document.getElementById('result-hybrid-cpc').textContent = formatCurrency(hybridCPC);
+            document.getElementById('result-hybrid-savings').textContent = formatCurrency(hybridSavings);
+            document.getElementById('result-hybrid-pct').innerHTML =
+                `<span class="${hybridSavings > 0 ? 'savings-positive' : 'savings-negative'}">${formatNumber(hybridPct)}%</span>`;
+
+            document.getElementById('result-pure-cost').textContent = formatCurrency(pureCost);
+            document.getElementById('result-pure-cpw').textContent = formatCurrency(pureCPW);
+            document.getElementById('result-pure-cpc').textContent = formatCurrency(pureCPC);
+            document.getElementById('result-pure-savings').textContent = formatCurrency(pureSavings);
+            document.getElementById('result-pure-pct').innerHTML =
+                `<span class="${pureSavings > 0 ? 'savings-positive' : 'savings-negative'}">${formatNumber(purePct)}%</span>`;
+
+            // Generate recommendation
+            generateRecommendation(hybridSavings, hybridPct, pureSavings, purePct, winRate);
+        }
+
+        // Calculate tiered model
+        function calculateTiered() {
+            const lowContacts = parseFloat(document.getElementById('lowContacts').value) || 0;
+            const lowWins = parseFloat(document.getElementById('lowWins').value) || 0;
+            const medContacts = parseFloat(document.getElementById('medContacts').value) || 0;
+            const medWins = parseFloat(document.getElementById('medWins').value) || 0;
+            const highContacts = parseFloat(document.getElementById('highContacts').value) || 0;
+            const highWins = parseFloat(document.getElementById('highWins').value) || 0;
+            const vhighContacts = parseFloat(document.getElementById('vhighContacts').value) || 0;
+            const vhighWins = parseFloat(document.getElementById('vhighWins').value) || 0;
+
+            const totalContacts = lowContacts + medContacts + highContacts + vhighContacts;
+            const totalWins = lowWins + medWins + highWins + vhighWins;
+
+            // Tiered rates
+            const lowCost = (lowContacts * 20) + (lowWins * 300);
+            const medCost = (medContacts * 30) + (medWins * 750);
+            const highCost = (highContacts * 40) + (highWins * 1500);
+            const vhighCost = (vhighContacts * 50) + (vhighWins * 3000);
+
+            const tieredCost = lowCost + medCost + highCost + vhighCost;
+            const tieredCPW = totalWins > 0 ? tieredCost / totalWins : 0;
+            const tieredCPC = totalContacts > 0 ? tieredCost / totalContacts : 0;
+
+            const currentCost = totalContacts * 69.19;
+            const tieredSavings = currentCost - tieredCost;
+            const tieredPct = currentCost > 0 ? (tieredSavings / currentCost * 100) : 0;
+
+            document.getElementById('result-tiered-cost').textContent = formatCurrency(tieredCost);
+            document.getElementById('result-tiered-cpw').textContent = formatCurrency(tieredCPW);
+            document.getElementById('result-tiered-cpc').textContent = formatCurrency(tieredCPC);
+            document.getElementById('result-tiered-savings').textContent = formatCurrency(tieredSavings);
+            document.getElementById('result-tiered-pct').innerHTML =
+                `<span class="${tieredSavings > 0 ? 'savings-positive' : 'savings-negative'}">${formatNumber(tieredPct)}%</span>`;
+        }
+
+        // Generate recommendation
+        function generateRecommendation(hybridSavings, hybridPct, pureSavings, purePct, winRate) {
+            let html = '<div class="metric-card">';
+            html += '<h3>Recommended Action</h3>';
+
+            if (hybridPct >= 40) {
+                html += '<div class="value" style="font-size: 20px; color: #28a745;">✓ Start with Model 2: Hybrid</div>';
+                html += '<div class="subtext" style="margin-top: 15px; font-size: 14px; line-height: 1.6;">';
+                html += `You'll save ${formatCurrency(hybridSavings)} (${formatNumber(hybridPct)}%) immediately while giving the vendor a base rate safety net. `;
+                html += 'This increases likelihood of contract acceptance. After 90 days, evaluate performance and consider tiered model.';
+                html += '</div>';
+            } else if (hybridPct >= 20) {
+                html += '<div class="value" style="font-size: 20px; color: #ffc107;">⚠ Model 2 offers modest savings</div>';
+                html += '<div class="subtext" style="margin-top: 15px; font-size: 14px; line-height: 1.6;">';
+                html += `Savings of ${formatCurrency(hybridSavings)} (${formatNumber(hybridPct)}%) may not justify contract renegotiation. `;
+                html += 'Consider raising base rate or lowering bonus to hit 30-40% savings target. Or skip to pure success fee model.';
+                html += '</div>';
+            } else {
+                html += '<div class="value" style="font-size: 20px; color: #dc3545;">✗ Adjust pricing parameters</div>';
+                html += '<div class="subtext" style="margin-top: 15px; font-size: 14px; line-height: 1.6;">';
+                html += 'Current settings do not generate sufficient savings. Lower the base rate or success bonus to hit 30%+ savings.';
+                html += '</div>';
+            }
+
+            if (winRate < 0.015) {
+                html += '<div style="margin-top: 15px; padding: 10px; background: #fff3cd; border-radius: 4px; font-size: 13px;">';
+                html += '<strong>Warning:</strong> Win rate below 1.5% is concerning. Consider terminating this vendor and reallocating budget to FTEs or higher-performing BPOs.';
+                html += '</div>';
+            }
+
+            html += '</div>';
+            document.getElementById('recommendation').innerHTML = html;
+        }
+
+        // Initial calculation on page load
+        window.onload = function() {
+            updateWinRate();
+            calculate();
+        };
+    </script>
+</body>
+</html>
